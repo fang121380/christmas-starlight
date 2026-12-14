@@ -1,0 +1,67 @@
+name: Publish Christmas Starlight
+on:
+  push:
+    branches: [main]
+    paths: ['index.html','app.js','style.css','build-single-html.mjs','assets/**','online/**','.github/workflows/christmas-hosting.yml','README.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: christmas-starlight-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node online/build.mjs
+      - run: node online/publish.mjs --verify-only
+      - name: Verify tree controls and update in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tree-check" --ignore-scripts playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/tree-check/node_modules" node online/check.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: christmas-starlight
+          path: web-dist
+          if-no-files-found: error
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check publishing configuration
+        id: target
+        env:
+          TREE_PUBLISH_READY: ${{ secrets.HSK_FILE_KEY != '' && vars.HSK_TREE_RESOURCE_ID != '' && vars.HSK_TREE_PUBLIC_URL != '' }}
+        run: |
+          if [ "$TREE_PUBLISH_READY" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Build and browser tests passed. Huashengke publishing was skipped: the required site settings or dedicated hosting credential are not configured. The existing site was not changed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.target.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.target.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: steps.target.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: christmas-starlight
+          path: web-dist
+      - name: Update the existing tree URL and verify live bytes
+        if: steps.target.outputs.ready == 'true'
+        env:
+          HSK_TREE_RESOURCE_ID: ${{ vars.HSK_TREE_RESOURCE_ID }}
+          HSK_TREE_PUBLIC_URL: ${{ vars.HSK_TREE_PUBLIC_URL }}
+          HSK_FILE_KEY: ${{ secrets.HSK_FILE_KEY }}
+        run: node online/publish.mjs

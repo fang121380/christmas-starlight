@@ -21,6 +21,19 @@ python -m http.server 4190 --bind 127.0.0.1
 
 电脑浏览器打开 `http://127.0.0.1:4190/`；这是电脑本机地址，不可直接发给其他人。
 
+## 正式访问与自动更新
+
+正式地址：[星光圣诞树](https://gicp.fun/s/e0xjda/)。这是认领过的原地址；GitHub 发布只会更新它，不会创建新的分享链接。
+
+- 主分支改动触发 GitHub Actions，固定 esbuild 版本生成三个静态文件；浏览器测试树、音乐开关和更新后，脚本校验线上字节，异常时还原上一版。
+- 页面只在自己的路径下检查版本，不注册 Service Worker。新版会提示「圣诞树有新版」，点「更新」后应用。从原来不带版本提示的单文件切到新版，需要先刷新一次。
+- 新版只靠鼠标或触摸也能操作；只有点「开启手势」才请求摄像头。手势组件需联网，拒绝权限不影响普通交互。音乐仍受浏览器自动播放设置影响。
+- 收件人称呼保存在当前浏览器，不会随链接分享。
+
+本地运行 node online/build.mjs 后，以 node online/publish.mjs --verify-only 检查构建。生产在本仓库 Actions 设置中使用变量 HSK_TREE_RESOURCE_ID、HSK_TREE_PUBLIC_URL，以及文件托管专用 Secret HSK_FILE_KEY；不要提交密钥。发布器验证上一版归属，只更新这棵树，拒绝覆盖奶鹕逃亡资源。
+
+尚未配置专用密钥时，GitHub Actions 仍会构建和测试，并在日志摘要里说明已跳过发布。配置后可在 Actions 手动运行 Publish Christmas Starlight，也会随主分支的正常推送自动发布。
+
 ## 项目文件
 
 - `index.html`：页面结构与控制项。

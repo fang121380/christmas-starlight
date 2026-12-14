@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const buildDir = path.join(root, ".build");
 const bundlePath = path.join(buildDir, "app.bundle.js");
-const outputPath = path.join(root, "圣诞树-单文件.html");
+const outputPath = process.env.TREE_OUTPUT ? path.resolve(process.env.TREE_OUTPUT) : path.join(root, "圣诞树-单文件.html");
 
 await mkdir(buildDir, { recursive: true });
 
@@ -15,12 +15,13 @@ execFileSync(
   npx,
   [
     "--yes",
-    "esbuild",
+    "esbuild@0.25.12",
     "app.js",
     "--bundle",
     "--format=iife",
     "--target=es2020",
     "--minify",
+    "--legal-comments=inline",
     "--alias:three=./assets/vendor/three.module.js",
     `--outfile=${bundlePath}`,
   ],
