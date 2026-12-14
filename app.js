@@ -413,6 +413,35 @@ const colorInput = document.querySelector("#color"),
   entranceSelect = document.querySelector("#entrance");
 entranceSelect.value = "spiral";
 const recipientInput = document.querySelector("#recipient");
+const backgroundMusic = document.querySelector("#background-music");
+const musicButton = document.querySelector("#music");
+let musicAttempted = false;
+let musicEnabled = true;
+backgroundMusic.volume = 0.45;
+musicButton.setAttribute("aria-pressed", "true");
+async function playMusic() {
+  if (!musicEnabled) return;
+  try {
+    await backgroundMusic.play();
+    musicButton.textContent = "♫ 关闭音乐";
+    musicButton.setAttribute("aria-pressed", "true");
+  } catch (_) {
+    // Browsers may block autoplay until the first user gesture. Keep the
+    // default enabled state and let the same button start it when tapped.
+    musicButton.textContent = "♫ 开启音乐";
+    musicButton.setAttribute("aria-pressed", "false");
+  }
+}
+musicButton.addEventListener("click", () => {
+  if (!backgroundMusic.paused) {
+    musicEnabled = false;
+    backgroundMusic.pause();
+    musicButton.textContent = "♫ 开启音乐";
+  } else {
+    musicEnabled = true;
+    playMusic();
+  }
+});
 try {
   recipientInput.value = localStorage.getItem("christmas-recipient") || "亲爱的你";
   recipientInput.addEventListener("input", () => localStorage.setItem("christmas-recipient", recipientInput.value));
@@ -441,6 +470,11 @@ colorInput.addEventListener("input", () => {
   geo.attributes.color.needsUpdate = true;
 });
 function replay() {
+  backgroundMusic.pause();
+  backgroundMusic.currentTime = 0;
+  musicAttempted = false;
+  musicButton.textContent = musicEnabled ? "♫ 关闭音乐" : "♫ 开启音乐";
+  musicButton.setAttribute("aria-pressed", String(musicEnabled));
   entranceMode = entranceSelect.value;
   entranceTurns = rand(4.6, 6.4);
   entranceProgress = 0;
@@ -615,6 +649,10 @@ function frame(now) {
   const dt = Math.min((now - previousFrame) / 1000, 0.05);
   previousFrame = now;
   entranceProgress = Math.min(1, entranceProgress + dt / 13);
+  if (entranceProgress >= 0.43 && !musicAttempted) {
+    musicAttempted = true;
+    playMusic();
+  }
   document.body.classList.toggle("intro-playing", entranceProgress < 1);
   const atmosphere = Math.max(0, Math.min(1, (entranceProgress - 0.82) / 0.18));
   stars.material.opacity = 0.8 * atmosphere;

@@ -51,8 +51,9 @@
     </div>
     <div class="controls">
       <button id="magic">✦ 散落星光</button
-      ><button id="gesture">✋ 开启手势</button>
+      ><button id="gesture">✋ 开启手势</button><button id="music" type="button">♫ 关闭音乐</button>
     </div>
+    <audio id="background-music" src="assets/audio/christmas.mp3" preload="auto" loop></audio>
     <video id="video" playsinline muted></video>
     <script type="module" src="app.js?v=8" onerror="document.body.classList.remove('intro-playing');document.getElementById('status').textContent='画面加载失败，请检查网络并刷新页面。'"></script>
   </body>

@@ -27,11 +27,12 @@ execFileSync(
   { cwd: root, stdio: "inherit", shell: process.platform === "win32" },
 );
 
-const [html, css, bundle, font] = await Promise.all([
+const [html, css, bundle, font, audio] = await Promise.all([
   readFile(path.join(root, "index.html"), "utf8"),
   readFile(path.join(root, "style.css"), "utf8"),
   readFile(bundlePath, "utf8"),
   readFile(path.join(root, "assets", "fonts", "GreatVibes-Regular.ttf")),
+  readFile(path.join(root, "assets", "audio", "christmas.mp3")),
 ]);
 
 const embeddedCss = css.replace(
@@ -41,6 +42,7 @@ const embeddedCss = css.replace(
 const safeBundle = bundle.replaceAll("</script>", "<\\/script>");
 
 let output = html
+  .replace('src="assets/audio/christmas.mp3"', `src="data:audio/mpeg;base64,${audio.toString("base64")}"`)
   .replace(
     /<link rel="stylesheet" href="style\.css\?v=\d+" \/>/,
     () => `<style>\n${embeddedCss}\n</style>`,
